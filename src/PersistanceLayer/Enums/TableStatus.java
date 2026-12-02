@@ -1,4 +1,3 @@
 package PersistanceLayer.Enums;
 
-public class TableStatus {
-}
+public enum TableStatus { FREE, OCCUPIED }

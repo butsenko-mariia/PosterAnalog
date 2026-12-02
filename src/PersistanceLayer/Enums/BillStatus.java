@@ -1,4 +1,3 @@
 package PersistanceLayer.Enums;
 
-public class BillStatus {
-}
+public enum BillStatus { OPEN, PAID, CANCELLED }

@@ -1,4 +1,3 @@
 package PersistanceLayer.Enums;
 
-public class OrderStatus {
-}
+public enum OrderStatus { NEW, COOKING, READY, CANCELLED }
