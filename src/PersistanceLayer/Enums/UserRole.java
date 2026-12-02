@@ -1,4 +1,3 @@
 package PersistanceLayer.Enums;
 
-public class UserRole {
-}
+public enum UserRole { ADMIN, WAITER, COOK, BARTENDER }

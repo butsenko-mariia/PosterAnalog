@@ -1,4 +1,3 @@
 package PersistanceLayer.Enums;
 
-public class PaymentType {
-}
+public enum PaymentType { CASH, CARD }
