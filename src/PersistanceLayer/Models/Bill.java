@@ -1,37 +1,43 @@
 package PersistanceLayer.Models;
 
+import PersistanceLayer.Enums.BillStatus;
 import PersistanceLayer.Enums.PaymentType;
-
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
-import lombok.*;
-import java.time.LocalDateTime;
-import java.util.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Entity
-@Table(name="bills")
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "bills")
+@Getter @Setter @NoArgsConstructor
 public class Bill {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    private List<Order> orders = new ArrayList<>();
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="table_id", nullable = false)
-    private Table table;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="user_id", nullable = false)
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "table_id")
+    private RestaurantTable table;
+
+    // Офіціант, який обслуговує чек
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id")
     private User user;
-    @Column(name="open_time", nullable = false)
+
     private LocalDateTime openTime;
-    @Column(name="close_time")
     private LocalDateTime closeTime;
+
     @Enumerated(EnumType.STRING)
-    @Column(name="payment_type", nullable = false)
     private PaymentType paymentType;
+
+    @Enumerated(EnumType.STRING)
+    private BillStatus status = BillStatus.OPEN;
+
+    @OneToMany(mappedBy = "bill")
+    private List<Order> orders = new ArrayList<>();
 }

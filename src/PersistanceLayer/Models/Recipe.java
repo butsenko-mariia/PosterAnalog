@@ -1,27 +1,29 @@
 package PersistanceLayer.Models;
 
-import jakarta.persistence.Entity;
-import lombok.*;
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
-import lombok.*;
-import java.util.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Entity
-@Table(name="recipes")
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "recipes")
+@Getter @Setter @NoArgsConstructor
 public class Recipe {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="menu_item_id", nullable = false)
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "menu_item_id", unique = true)
     private MenuItem menuItem;
-    private Map<Ingredient, Double> ingridients = new HashMap<>();
-   @Column(name="url_image")
+
+    @Column(columnDefinition = "TEXT")
     private String urlImage;
+
+    @OneToMany(mappedBy = "recipe")
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
 }

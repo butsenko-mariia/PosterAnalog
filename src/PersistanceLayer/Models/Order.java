@@ -1,42 +1,45 @@
 package PersistanceLayer.Models;
 
+import PersistanceLayer.Enums.Destination;
 import PersistanceLayer.Enums.OrderStatus;
-import jakarta.persistence.Entity;
-import lombok.*;
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+// Одне "відправлення" на кухню або бар. В одному чеку таких може бути багато.
 @Entity
-@Table(name="orders")
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "orders")
+@Getter @Setter @NoArgsConstructor
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="bill_id", nullable = false)
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "bill_id")
     private Bill bill;
-    @Column(name = "date_time")
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "table_id")
+    private RestaurantTable table;
+
     private LocalDateTime dateTime;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="table_id",nullable = false)
-    private Table table;
-    private Map<MenuItem, Integer> menuItems = new HashMap<>();
-    @Column(nullable = false)
+
+    @Column(columnDefinition = "TEXT")
     private String comment;
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private OrderStatus status;
+    private OrderStatus status = OrderStatus.NEW;
+
+    @Enumerated(EnumType.STRING)
+    private Destination destination;
+
+    @OneToMany(mappedBy = "order")
+    private List<OrderItem> items = new ArrayList<>();
 }
-
-
-
