@@ -1,25 +1,27 @@
 package PersistanceLayer.Models;
 
-import jakarta.persistence.Entity;
-import lombok.*;import jakarta.persistence.*;
-import jakarta.persistence.Table;
-import lombok.*;
+import PersistanceLayer.Enums.Destination;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.UUID;
 
 @Entity
-@Table(name="categories")
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "categories")
+@Getter @Setter @NoArgsConstructor
 public class Category {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @Column(nullable = false)
+
     private String name;
-    @Column(name="url_image")
+
+    @Column(columnDefinition = "TEXT")
     private String urlImage;
+
+    // Визначає, на який екран потрапляють страви цієї категорії
+    @Enumerated(EnumType.STRING)
+    private Destination destination = Destination.KITCHEN;
 }

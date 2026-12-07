@@ -1,38 +1,35 @@
 package PersistanceLayer.Models;
 
-import jakarta.persistence.Entity;
-import lombok.*;
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
-@Table(name="menu_items")
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "menu_items")
+@Getter @Setter @NoArgsConstructor
 public class MenuItem {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @Column(nullable = false)
-    private String name;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="category_id",nullable = false)
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "category_id")
     private Category category;
-    @Column(name="url_image")
+
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
     private String urlImage;
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="recipe_id",nullable = false)
-    private Recipe recipe;
-    @Column(nullable = false)
+
     private Double weight;
-    @Column(nullable = false)
+
+    @Column(precision = 10, scale = 2)
     private BigDecimal price;
-    @Column(nullable = false)
+
+    @Column(columnDefinition = "TEXT")
     private String description;
 }
