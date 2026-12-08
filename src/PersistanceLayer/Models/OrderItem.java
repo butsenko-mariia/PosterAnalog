@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "order_items")
 @Getter @Setter @NoArgsConstructor
@@ -23,4 +25,8 @@ public class OrderItem {
     private MenuItem menuItem;
 
     private int quantity;
+
+    // Ціна на момент замовлення: зміна меню не псує старі чеки
+    @Column(precision = 10, scale = 2)
+    private BigDecimal price;
 }

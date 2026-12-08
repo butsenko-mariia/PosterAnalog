@@ -1,6 +1,5 @@
 package BusinessLogicLayer.Services;
 
-import BusinessLogicLayer.Exceptions.BadRequestException;
 import BusinessLogicLayer.Exceptions.NotFoundException;
 import PersistanceLayer.Models.Ingredient;
 import PersistanceLayer.Repositories.IngredientRepository;
@@ -9,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,31 +23,21 @@ public class IngredientService {
         return ingredients.findAll().stream().map(IngredientDTO::from).toList();
     }
 
+    // Моніторинг критичних залишків
+    public List<IngredientDTO> getCritical() {
+        return getAll().stream().filter(IngredientDTO::critical).toList();
+    }
+
     public IngredientDTO create(IngredientDTO dto) {
         Ingredient ingredient = new Ingredient();
-        ingredient.setName(dto.name());
-        ingredient.setUrlImage(dto.urlImage());
-        ingredient.setAmountInStock(dto.amountInStock() == null ? 0.0 : dto.amountInStock());
+        apply(ingredient, dto);
         return IngredientDTO.from(ingredients.save(ingredient));
     }
 
     public IngredientDTO update(UUID id, IngredientDTO dto) {
-        Ingredient ingredient = find(id);
-        ingredient.setName(dto.name());
-        ingredient.setUrlImage(dto.urlImage());
-        if (dto.amountInStock() != null) {
-            ingredient.setAmountInStock(dto.amountInStock());
-        }
-        return IngredientDTO.from(ingredient);
-    }
-
-    // Ручне внесення надходження на склад (прибуткова накладна у спрощеному вигляді)
-    public IngredientDTO receive(UUID id, Double amount) {
-        if (amount == null || amount <= 0) {
-            throw new BadRequestException("Кількість має бути більшою за 0");
-        }
-        Ingredient ingredient = find(id);
-        ingredient.setAmountInStock(ingredient.getAmountInStock() + amount);
+        Ingredient ingredient = ingredients.findById(id)
+                .orElseThrow(() -> new NotFoundException("Інгредієнт не знайдено"));
+        apply(ingredient, dto);
         return IngredientDTO.from(ingredient);
     }
 
@@ -58,7 +48,21 @@ public class IngredientService {
         ingredients.deleteById(id);
     }
 
-    private Ingredient find(UUID id) {
-        return ingredients.findById(id).orElseThrow(() -> new NotFoundException("Інгредієнт не знайдено"));
+    // Залишок змінюється через накладні та інвентаризацію, але при створенні його можна задати
+    private void apply(Ingredient ingredient, IngredientDTO dto) {
+        ingredient.setName(dto.name());
+        ingredient.setUrlImage(dto.urlImage());
+        if (dto.unit() != null) {
+            ingredient.setUnit(dto.unit());
+        }
+        if (dto.minStock() != null) {
+            ingredient.setMinStock(dto.minStock());
+        }
+        if (dto.costPerUnit() != null) {
+            ingredient.setCostPerUnit(dto.costPerUnit());
+        }
+        if (dto.amountInStock() != null) {
+            ingredient.setAmountInStock(dto.amountInStock());
+        }
     }
 }

@@ -8,11 +8,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-// Чек: lines = зведені позиції (Position / Amount / Price), total = сума до сплати
-public record BillDTO(UUID id, UUID tableId, String tableName, String waiter,
+// subtotal - сума позицій; total - до сплати після знижки та сертифіката
+public record BillDTO(UUID id, UUID tableId, String tableName, String waiter, UUID shiftId,
+                      UUID clientId, String clientName,
                       LocalDateTime openTime, LocalDateTime closeTime,
                       PaymentType paymentType, BillStatus status,
-                      BigDecimal total, List<Line> lines) {
+                      BigDecimal subtotal, BigDecimal discountPercent, BigDecimal discountAmount,
+                      BigDecimal certificateAmount, BigDecimal total,
+                      BigDecimal cashAmount, BigDecimal cardAmount, List<Line> lines) {
 
     public record Line(UUID menuItemId, String name, int quantity, BigDecimal price, BigDecimal sum) {
     }

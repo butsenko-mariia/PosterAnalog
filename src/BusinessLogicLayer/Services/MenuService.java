@@ -26,6 +26,7 @@ public class MenuService {
     private final RecipeRepository recipes;
     private final RecipeIngredientRepository recipeIngredients;
     private final IngredientRepository ingredients;
+    private final StockService stock;
 
     // ---------- Категорії ----------
 
@@ -71,27 +72,31 @@ public class MenuService {
         } else {
             result = menuItems.findAll();
         }
-        return result.stream().map(MenuItemDTO::from).toList();
+        return result.stream().map(this::toDto).toList();
     }
 
     public MenuItemDTO getMenuItem(UUID id) {
-        return MenuItemDTO.from(findMenuItem(id));
+        return toDto(findMenuItem(id));
     }
 
     public MenuItemDTO createMenuItem(MenuItemDTO dto) {
         MenuItem item = new MenuItem();
         applyMenuItem(item, dto);
-        return MenuItemDTO.from(menuItems.save(item));
+        return toDto(menuItems.save(item));
     }
 
     public MenuItemDTO updateMenuItem(UUID id, MenuItemDTO dto) {
         MenuItem item = findMenuItem(id);
         applyMenuItem(item, dto);
-        return MenuItemDTO.from(item);
+        return toDto(item);
     }
 
     public void deleteMenuItem(UUID id) {
         menuItems.delete(findMenuItem(id));
+    }
+
+    private MenuItemDTO toDto(MenuItem item) {
+        return MenuItemDTO.from(item, stock.hasEnough(item.getId(), 1));
     }
 
     private void applyMenuItem(MenuItem item, MenuItemDTO dto) {
@@ -104,6 +109,12 @@ public class MenuService {
         item.setWeight(dto.weight());
         item.setPrice(dto.price());
         item.setDescription(dto.description());
+        if (dto.cookingTimeMinutes() != null) {
+            item.setCookingTimeMinutes(dto.cookingTimeMinutes());
+        }
+        if (dto.enabled() != null) {
+            item.setEnabled(dto.enabled());
+        }
     }
 
     private MenuItem findMenuItem(UUID id) {

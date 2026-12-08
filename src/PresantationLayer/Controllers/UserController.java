@@ -26,18 +26,19 @@ public class UserController {
     }
 
     @PostMapping
-    public UserDTO create(@RequestBody UserRequest request) {
-        return userService.create(request);
+    public UserDTO create(@RequestBody UserRequest request, @RequestAttribute("currentUser") UserDTO actor) {
+        return userService.create(request, actor);
     }
 
     @PutMapping("/{id}")
-    public UserDTO update(@PathVariable UUID id, @RequestBody UserRequest request) {
-        return userService.update(id, request);
+    public UserDTO update(@PathVariable UUID id, @RequestBody UserRequest request,
+                          @RequestAttribute("currentUser") UserDTO actor) {
+        return userService.update(id, request, actor);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        userService.delete(id);
+    public void delete(@PathVariable UUID id, @RequestAttribute("currentUser") UserDTO actor) {
+        userService.delete(id, actor);
     }
 }
