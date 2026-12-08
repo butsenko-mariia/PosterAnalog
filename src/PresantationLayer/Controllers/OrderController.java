@@ -7,6 +7,7 @@ import PersistanceLayer.Enums.UserRole;
 import PresantationLayer.Config.RequireRole;
 import PresantationLayer.DTO.OrderDTO;
 import PresantationLayer.DTO.Requests.StatusRequest;
+import PresantationLayer.DTO.UserDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,7 +42,7 @@ public class OrderController {
     // Скасувати відправлене замовлення може лише адміністратор
     @PostMapping("/orders/{id}/cancel")
     @RequireRole(UserRole.ADMIN)
-    public OrderDTO cancel(@PathVariable UUID id) {
-        return orderService.cancel(id);
+    public OrderDTO cancel(@PathVariable UUID id, @RequestAttribute("currentUser") UserDTO user) {
+        return orderService.cancel(id, user);
     }
 }

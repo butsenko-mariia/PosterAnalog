@@ -21,31 +21,37 @@ public class UserService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final AuditService audit;
 
     public List<UserDTO> getAll() {
         return users.findAll().stream().map(UserDTO::from).toList();
     }
 
-    public UserDTO create(UserRequest req) {
+    public UserDTO create(UserRequest req, UserDTO actor) {
         if (req.pin() == null || req.pin().isBlank()) {
             throw new BadRequestException("PIN-код обов'язковий");
         }
         User user = new User();
         apply(user, req);
-        return UserDTO.from(users.save(user));
+        User saved = users.save(user);
+        audit.log(actor, "USER_CREATED", saved.getName() + " (" + saved.getRole() + ")");
+        return UserDTO.from(saved);
     }
 
-    public UserDTO update(UUID id, UserRequest req) {
+    public UserDTO update(UUID id, UserRequest req, UserDTO actor) {
         User user = users.findById(id).orElseThrow(() -> new NotFoundException("Працівника не знайдено"));
         apply(user, req);
+        audit.log(actor, "USER_UPDATED", user.getName() + " (" + user.getRole() + ")");
         return UserDTO.from(user);
     }
 
-    public void delete(UUID id) {
-        if (!users.existsById(id)) {
-            throw new NotFoundException("Працівника не знайдено");
+    public void delete(UUID id, UserDTO actor) {
+        User user = users.findById(id).orElseThrow(() -> new NotFoundException("Працівника не знайдено"));
+        if (actor != null && id.equals(actor.id())) {
+            throw new BadRequestException("Не можна видалити власний обліковий запис");
         }
-        users.deleteById(id);
+        users.delete(user);
+        audit.log(actor, "USER_DELETED", user.getName());
     }
 
     private void apply(User user, UserRequest req) {

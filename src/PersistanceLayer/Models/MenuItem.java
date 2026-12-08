@@ -32,4 +32,10 @@ public class MenuItem {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    // Норма часу приготування (хв): після неї замовлення на KDS отримує статус Timeout
+    private Integer cookingTimeMinutes = 15;
+
+    // Ручний перемикач доступності страви (стоп-лист)
+    private Boolean enabled = true;
 }

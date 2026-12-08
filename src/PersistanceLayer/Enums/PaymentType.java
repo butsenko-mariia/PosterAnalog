@@ -1,3 +1,4 @@
 package PersistanceLayer.Enums;
 
-public enum PaymentType { CASH, CARD }
+// MIXED = частина готівкою, частина карткою
+public enum PaymentType { CASH, CARD, MIXED }

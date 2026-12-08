@@ -4,7 +4,6 @@ import BusinessLogicLayer.Services.IngredientService;
 import PersistanceLayer.Enums.UserRole;
 import PresantationLayer.Config.RequireRole;
 import PresantationLayer.DTO.IngredientDTO;
-import PresantationLayer.DTO.Requests.AmountRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+// Довідник інгредієнтів і залишки. Надходження товару оформлюється через накладні (/api/supplies).
 @RestController
 @RequestMapping("/api/ingredients")
 @RequireRole(UserRole.ADMIN)
@@ -25,6 +25,12 @@ public class IngredientController {
         return ingredientService.getAll();
     }
 
+    // Інгредієнти, залишок яких не вищий за мінімальний запас
+    @GetMapping("/critical")
+    public List<IngredientDTO> getCritical() {
+        return ingredientService.getCritical();
+    }
+
     @PostMapping
     public IngredientDTO create(@RequestBody IngredientDTO dto) {
         return ingredientService.create(dto);
@@ -33,12 +39,6 @@ public class IngredientController {
     @PutMapping("/{id}")
     public IngredientDTO update(@PathVariable UUID id, @RequestBody IngredientDTO dto) {
         return ingredientService.update(id, dto);
-    }
-
-    // Надходження товару на склад
-    @PostMapping("/{id}/receive")
-    public IngredientDTO receive(@PathVariable UUID id, @RequestBody AmountRequest request) {
-        return ingredientService.receive(id, request.amount());
     }
 
     @DeleteMapping("/{id}")

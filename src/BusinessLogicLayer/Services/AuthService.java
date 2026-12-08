@@ -19,6 +19,7 @@ public class AuthService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final AuditService audit;
 
     // Найпростіші сесії в пам'яті: токен -> користувач. Після перезапуску сервера треба входити знову.
     private final Map<String, UserDTO> sessions = new ConcurrentHashMap<>();
@@ -33,10 +34,18 @@ public class AuthService {
                 String token = UUID.randomUUID().toString();
                 UserDTO dto = UserDTO.from(user);
                 sessions.put(token, dto);
+                audit.log(dto, "LOGIN", "Вхід у систему");
                 return new LoginResponse(token, dto);
             }
         }
         throw new UnauthorizedException("Невірний PIN-код");
+    }
+
+    public void logout(String token) {
+        UserDTO user = sessions.remove(token);
+        if (user != null) {
+            audit.log(user, "LOGOUT", "Вихід із системи");
+        }
     }
 
     public UserDTO getSession(String token) {
